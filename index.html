@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LAB-DESK · Mesa de Ayuda</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <span class="tag-sistema">OPERACIÓN DE LABORATORIO</span>
+        <h1>LAB-DESK · Mesa de Ayuda</h1>
+        <p>Seguimiento rápido de incidencias de hardware, software y red por turno</p>
+      </div>
+      <div id="contador" class="resumen-pill">Total: 0 · Pendientes: 0 · Resueltas: 0</div>
+    </header>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Nuevo reporte</h2>
+        <span class="ayuda-texto">Todos los campos son obligatorios</span>
+      </div>
+
+      <form id="formReporte" novalidate>
+        <div class="grid-campos">
+          <div class="campo">
+            <label for="equipo">Equipo</label>
+            <input type="text" id="equipo" placeholder="Ej. PC-01">
+          </div>
+
+          <div class="campo">
+            <label for="tipo">Tipo de falla</label>
+            <select id="tipo">
+              <option value="">Selecciona una categoría...</option>
+              <option value="Hardware">Hardware</option>
+              <option value="Software">Software</option>
+              <option value="Conectividad">Conectividad</option>
+            </select>
+          </div>
+
+          <div class="campo">
+            <label for="prioridad">Prioridad</label>
+            <select id="prioridad">
+              <option value="">Selecciona prioridad...</option>
+              <option value="Baja">Baja</option>
+              <option value="Media">Media</option>
+              <option value="Alta">Alta</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="descripcion">Descripción de la falla</label>
+          <textarea id="descripcion" rows="3" placeholder="Describe brevemente el problema detectado..."></textarea>
+        </div>
+
+        <div class="acciones-form">
+          <button type="button" id="btnGuardar" class="btn-primario">Registrar incidencia</button>
+        </div>
+
+        <p id="msgError" class="alerta-error" role="alert"></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Bitácora de incidencias</h2>
+      </div>
+      <div id="contenedorLista"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
