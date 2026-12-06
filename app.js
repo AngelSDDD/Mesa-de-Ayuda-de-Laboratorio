@@ -1,8 +1,11 @@
+const STORAGE_KEY = "lab_desk_reportes_v1";
+const STORAGE_SEQ_KEY = "lab_desk_consecutivo_v1";
+
 let reportes = [];
 let consecutivo = 1;
+let filtroActual = "Todos";
 
 const form = document.getElementById("formReporte");
-const btnGuardar = document.getElementById("btnGuardar");
 const btnLimpiar = document.getElementById("btnLimpiar");
 const inputEquipo = document.getElementById("equipo");
 const selectTipo = document.getElementById("tipo");
@@ -11,47 +14,107 @@ const inputDescripcion = document.getElementById("descripcion");
 const msgError = document.getElementById("msgError");
 const contenedorLista = document.getElementById("contenedorLista");
 const textoContador = document.getElementById("contador");
+const botonesFiltro = document.querySelectorAll(".btn-filtro");
 
-function obtenerClasePrioridad(prioridad) {
-  if (prioridad === "Alta") return "prio-alta";
-  if (prioridad === "Media") return "prio-media";
-  return "prio-baja";
+function cargarDatos() {
+  try {
+    const guardados = localStorage.getItem(STORAGE_KEY);
+    const seqGuardado = localStorage.getItem(STORAGE_SEQ_KEY);
+
+    if (guardados) {
+      const parsed = JSON.parse(guardados);
+      if (Array.isArray(parsed)) {
+        reportes = parsed;
+      }
+    }
+
+    if (seqGuardado && !Number.isNaN(Number(seqGuardado))) {
+      consecutivo = Math.max(1, Number(seqGuardado));
+    } else if (reportes.length > 0) {
+      consecutivo = reportes.length + 1;
+    }
+  } catch (err) {
+    reportes = [];
+    consecutivo = 1;
+  }
+}
+
+function guardarDatos() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reportes));
+    localStorage.setItem(STORAGE_SEQ_KEY, String(consecutivo));
+  } catch (err) {
+  }
+}
+
+function mostrarError(texto) {
+  msgError.textContent = texto;
+  msgError.classList.remove("visible");
+  void msgError.offsetWidth;
+  msgError.classList.add("visible");
+}
+
+function ocultarError() {
+  msgError.textContent = "";
+  msgError.classList.remove("visible");
 }
 
 function actualizarContador() {
   let pendientes = 0;
-  let resueltas = 0;
+  let resueltos = 0;
 
   for (let i = 0; i < reportes.length; i++) {
     if (reportes[i].estado === "Pendiente") {
       pendientes++;
-    } else {
-      resueltas++;
+    } else if (reportes[i].estado === "Resuelto") {
+      resueltos++;
     }
   }
 
   textoContador.textContent =
-    "Total: " + reportes.length + " · Pendientes: " + pendientes + " · Resueltas: " + resueltas;
+    "Total: " + reportes.length + " · Pendientes: " + pendientes + " · Resueltos: " + resueltos;
+
+  textoContador.classList.remove("actualizado");
+  void textoContador.offsetWidth;
+  textoContador.classList.add("actualizado");
+  setTimeout(() => textoContador.classList.remove("actualizado"), 260);
+}
+
+function obtenerReportesFiltrados() {
+  if (filtroActual === "Pendientes") {
+    return reportes.filter((item) => item.estado === "Pendiente");
+  }
+  if (filtroActual === "Resueltos") {
+    return reportes.filter((item) => item.estado === "Resuelto");
+  }
+  return reportes;
 }
 
 function pintarLista() {
   actualizarContador();
   contenedorLista.innerHTML = "";
 
-  if (reportes.length === 0) {
-    contenedorLista.innerHTML =
-      '<div class="estado-vacio">Sin incidencias registradas en este turno.</div>';
+  const visibles = obtenerReportesFiltrados();
+
+  if (visibles.length === 0) {
+    const mensajeVacio =
+      reportes.length === 0
+        ? "Aún no hay incidencias registradas."
+        : "No hay incidencias registradas con el filtro «" + filtroActual + "».";
+
+    contenedorLista.innerHTML = '<div class="vacio">' + mensajeVacio + "</div>";
     return;
   }
 
-  for (let i = 0; i < reportes.length; i++) {
-    const item = reportes[i];
+  for (let i = 0; i < visibles.length; i++) {
+    const item = visibles[i];
 
     const tarjeta = document.createElement("article");
-    tarjeta.className = "tarjeta-incidencia";
+    tarjeta.className = "tarjeta";
+    tarjeta.style.animationDelay = Math.min(i * 45, 220) + "ms";
 
     const top = document.createElement("div");
-    top.className = "tarjeta-top";
+    top.className = "tarjeta-arriba";
 
     const grupoIzq = document.createElement("div");
     grupoIzq.className = "badges-grupo";
@@ -61,7 +124,7 @@ function pintarLista() {
     spanFolio.textContent = item.folio;
 
     const spanPrioridad = document.createElement("span");
-    spanPrioridad.className = "badge-prioridad " + obtenerClasePrioridad(item.prioridad);
+    spanPrioridad.className = "badge-prioridad";
     spanPrioridad.textContent = "Prioridad: " + item.prioridad;
 
     grupoIzq.appendChild(spanFolio);
@@ -69,18 +132,19 @@ function pintarLista() {
 
     const spanEstado = document.createElement("span");
     spanEstado.className =
-      "badge-estado " + (item.estado === "Pendiente" ? "estado-pendiente" : "estado-resuelto");
+      "estado " + (item.estado === "Pendiente" ? "pendiente" : "resuelto");
     spanEstado.textContent = item.estado;
 
     top.appendChild(grupoIzq);
     top.appendChild(spanEstado);
 
     const meta = document.createElement("p");
-    meta.className = "meta-incidencia";
-    meta.textContent = "Equipo: " + item.equipo + " · Categoría: " + item.tipo + " · " + item.hora;
+    meta.className = "datos";
+    meta.textContent =
+      "Equipo: " + item.equipo + " · Categoría: " + item.tipo + " · " + item.hora;
 
     const desc = document.createElement("p");
-    desc.className = "descripcion-incidencia";
+    desc.className = "desc";
     desc.textContent = item.descripcion;
 
     tarjeta.appendChild(top);
@@ -95,6 +159,7 @@ function pintarLista() {
 
       btnResolver.addEventListener("click", function () {
         item.estado = "Resuelto";
+        guardarDatos();
         pintarLista();
       });
 
@@ -112,16 +177,19 @@ function guardarIncidencia() {
   const descripcion = inputDescripcion.value.trim();
 
   if (equipo === "" || tipo === "" || prioridad === "" || descripcion === "") {
-    msgError.textContent = "Completa todos los campos sin dejar espacios en blanco.";
-    msgError.style.display = "block";
+    mostrarError("Completa todos los campos sin dejar espacios en blanco.");
     return;
   }
 
-  msgError.style.display = "none";
+  ocultarError();
 
-  const horaActual = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const horaActual = new Date().toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit"
+  });
 
   reportes.push({
+    id: Date.now() + "-" + consecutivo,
     folio: "INC-" + String(consecutivo).padStart(3, "0"),
     equipo: equipo,
     tipo: tipo,
@@ -132,17 +200,27 @@ function guardarIncidencia() {
   });
 
   consecutivo++;
+  guardarDatos();
   form.reset();
   pintarLista();
 }
 
-if (btnGuardar) {
-  btnGuardar.addEventListener("click", guardarIncidencia);
+for (let i = 0; i < botonesFiltro.length; i++) {
+  botonesFiltro[i].addEventListener("click", function () {
+    filtroActual = this.getAttribute("data-filtro");
+
+    for (let j = 0; j < botonesFiltro.length; j++) {
+      botonesFiltro[j].classList.remove("activo");
+    }
+    this.classList.add("activo");
+
+    pintarLista();
+  });
 }
 
 if (btnLimpiar) {
   btnLimpiar.addEventListener("click", function () {
-    msgError.style.display = "none";
+    ocultarError();
   });
 }
 
@@ -153,4 +231,5 @@ if (form) {
   });
 }
 
+cargarDatos();
 pintarLista();

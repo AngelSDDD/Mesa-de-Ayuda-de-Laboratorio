@@ -3,36 +3,63 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LAB-DESK · Mesa de Ayuda</title>
+  <title>LAB-DESK · Mesa de Ayuda del Laboratorio de Cómputo</title>
+  <meta name="description" content="Sistema web de mesa de ayuda para registrar, filtrar y dar seguimiento a incidencias de hardware, software y conectividad en equipos del laboratorio de cómputo.">
+  <meta name="keywords" content="mesa de ayuda, laboratorio de computo, incidencias, soporte tecnico, hardware, software, conectividad, seguimiento de reportes">
+  <meta name="author" content="Angel Santillan Diaz">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#dc2626">
+
+  <link rel="canonical" href="https://mesadeayudadelaboratorio.netlify.app">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mesadeayudadelaboratorio.netlify.app">
+  <meta property="og:title" content="LAB-DESK · Mesa de Ayuda del Laboratorio de Cómputo">
+  <meta property="og:description" content="Registro y seguimiento de fallas de hardware, software y red por turno con persistencia local y filtros por estado.">
+  <meta property="og:locale" content="es_MX">
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "LAB-DESK · Mesa de Ayuda",
+      "url": "https://mesadeayudadelaboratorio.netlify.app",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "inLanguage": "es-MX",
+      "description": "Aplicación web para registrar incidencias en equipos de laboratorio y controlar su estado Pendiente o Resuelto."
+    }
+  </script>
+
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <main class="app-shell">
-    <header class="topbar">
+  <main class="contenedor">
+    <header class="anim-entrada">
       <div>
         <span class="tag-sistema">OPERACIÓN DE LABORATORIO</span>
         <h1>LAB-DESK · Mesa de Ayuda</h1>
         <p>Seguimiento rápido de incidencias de hardware, software y red por turno</p>
       </div>
-      <div id="contador" class="resumen-pill">Total: 0 · Pendientes: 0 · Resueltas: 0</div>
+      <div id="contador" class="contador" aria-live="polite">Total: 0 · Pendientes: 0 · Resueltos: 0</div>
     </header>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Nuevo reporte</h2>
+    <section class="caja anim-entrada-delay" aria-labelledby="titulo-nuevo-reporte">
+      <div class="titulo-lista">
+        <h2 id="titulo-nuevo-reporte">Nuevo reporte</h2>
         <span class="ayuda-texto">Todos los campos son obligatorios</span>
       </div>
 
       <form id="formReporte" novalidate>
-        <div class="grid-campos">
+        <div class="fila">
           <div class="campo">
             <label for="equipo">Equipo</label>
-            <input type="text" id="equipo" placeholder="Ej. PC-01">
+            <input type="text" id="equipo" name="equipo" placeholder="Ej. PC-07" autocomplete="off">
           </div>
 
           <div class="campo">
             <label for="tipo">Tipo de falla</label>
-            <select id="tipo">
+            <select id="tipo" name="tipo">
               <option value="">Selecciona una categoría...</option>
               <option value="Hardware">Hardware</option>
               <option value="Software">Software</option>
@@ -42,7 +69,7 @@
 
           <div class="campo">
             <label for="prioridad">Prioridad</label>
-            <select id="prioridad">
+            <select id="prioridad" name="prioridad">
               <option value="">Selecciona prioridad...</option>
               <option value="Baja">Baja</option>
               <option value="Media">Media</option>
@@ -53,20 +80,26 @@
 
         <div class="campo">
           <label for="descripcion">Descripción de la falla</label>
-          <textarea id="descripcion" rows="3" placeholder="Describe brevemente el problema detectado..."></textarea>
+          <textarea id="descripcion" name="descripcion" rows="3" placeholder="Describe brevemente el problema detectado..."></textarea>
         </div>
 
         <div class="acciones-form">
-          <button type="button" id="btnGuardar" class="btn-primario">Registrar incidencia</button>
+          <button type="submit" id="btnGuardar" class="btn-registrar">Registrar incidencia</button>
+          <button type="reset" id="btnLimpiar" class="btn-secundario">Limpiar</button>
         </div>
 
-        <p id="msgError" class="alerta-error" role="alert"></p>
+        <p id="msgError" class="error" role="alert"></p>
       </form>
     </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Bitácora de incidencias</h2>
+    <section class="caja anim-entrada-delay-2" aria-labelledby="titulo-bitacora">
+      <div class="titulo-lista">
+        <h2 id="titulo-bitacora">Bitácora de incidencias</h2>
+        <div class="filtros" role="group" aria-label="Filtrar incidencias por estado">
+          <button type="button" class="btn-filtro activo" data-filtro="Todos">Todos</button>
+          <button type="button" class="btn-filtro" data-filtro="Pendientes">Pendientes</button>
+          <button type="button" class="btn-filtro" data-filtro="Resueltos">Resueltos</button>
+        </div>
       </div>
       <div id="contenedorLista"></div>
     </section>
